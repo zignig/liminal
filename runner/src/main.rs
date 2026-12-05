@@ -1,17 +1,16 @@
 //! A wasm cloud attached to an Iroh node.
 mod trace;
 // mod wash_host;
-mod auth; 
+mod auth;
 
-use auth::AuthService;
 use anyhow::Result;
+use auth::AuthService;
 use clap::Parser;
+use std::path::{Path, PathBuf};
 use tracing::warn;
-use std::path::PathBuf;
 
 // Faster Compile times ( remove wask host for now)
 // use wash_host::WasmHost;
-
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -29,18 +28,18 @@ async fn main() -> Result<()> {
     // Setup and start some logging.
     trace::start_logging();
 
-    
     // Get the args and print them
     let args = Args::parse();
     println!("{:#?}", &args);
 
-    let _auth = AuthService::new().await?;
+    let _auth = AuthService::new(Some(PathBuf::from("data/auth.db"))).await?;
+    
 
     // Create the WASM engine ( needs config to go into it )
 
     // CHOP
     // let wh = WasmHost::new().await?;
-    
+
     // if let Some(path) = args.input {
     //     let _ = wh.upload(path, args.service).await;
     // }

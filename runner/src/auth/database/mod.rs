@@ -54,7 +54,7 @@ impl PersistStore {
         Err(anyhow!("broken remove"))
     }
 
-    pub async fn insert(&mut self, _pk: &PublicKey) -> Result<()> {
+    pub async fn insert(&mut self, _pk: PublicKey, _fren: Fren) -> Result<()> {
         Err(anyhow!("broken insert"))
     }
 

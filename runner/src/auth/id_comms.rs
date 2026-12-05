@@ -1,7 +1,7 @@
 // A cache of the rcan authenticated endpoints.
 
 use std::path::PathBuf;
-use std::{collections::BTreeMap, time::SystemTime};
+use std::time::SystemTime;
 
 use iroh::EndpointId;
 use irpc::{Client, WithChannels, channel::oneshot, rpc_requests};
@@ -11,8 +11,8 @@ use rcan::Rcan;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc::Sender;
-use tracing::{debug, error};
 use tracing::info;
+use tracing::{debug, error};
 
 use super::caps::Cap;
 use super::database::PersistStore;
@@ -38,7 +38,6 @@ pub struct Fren {
     created: i64,
     rcan: Option<Rcan<Cap>>,
 }
-
 
 impl Fren {
     fn new(id: EndpointId) -> Self {
@@ -123,7 +122,7 @@ impl Actor {
     async fn run(mut self) {
         while let Some(msg) = self.recv.recv().await {
             let res = self.handle(msg).await;
-            error!("{:#?}",res);
+            error!("{:#?}", res);
         }
     }
 
@@ -176,7 +175,6 @@ impl Actor {
                 let WithChannels { tx, .. } = list;
                 let mut res: Vec<Fren> = Vec::new();
                 for item in self.db.list().await? {
-                    let (_, item) = item;
                     res.push(item.clone());
                 }
                 tx.send(res).await.ok();
@@ -197,10 +195,7 @@ impl IdentityApi {
             Some(path) => PersistStore::new(path).await?,
             None => PersistStore::new_mem().await?,
         };
-        let actor = Actor {
-            recv: rx,
-            db: db,
-        };
+        let actor = Actor { recv: rx, db: db };
         n0_future::task::spawn(actor.run());
         Ok(IdentityApi { tx: tx.clone() })
     }

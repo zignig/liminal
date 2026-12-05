@@ -5,6 +5,8 @@ mod caps;
 mod database;
 mod id_comms;
 
+use std::path::PathBuf;
+
 use anyhow::Result;
 use id_comms::IdentityApi;
 use tracing::info;
@@ -18,10 +20,10 @@ pub struct AuthService {
 }
 
 impl AuthService {
-    pub async fn new() -> Result<Self> {
+    pub async fn new(db_path: Option<PathBuf>) -> Result<Self> {
         info!("Create new auth service");
         Ok(Self {
-            indentity: IdentityApi::new(None).await?,
+            indentity: IdentityApi::new(db_path).await?,
         })
     }
 }
