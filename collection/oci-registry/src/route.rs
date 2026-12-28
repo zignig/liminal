@@ -17,26 +17,26 @@ impl<'a> Route<'a> {
     /// from the right so repository names that contain reserved words still parse,
     /// and the more specific `blobs/uploads` cases are checked before `blobs`.
     pub(crate) fn parse(spec: &'a str) -> Option<Route<'a>> {
-        if let Some(name) = spec.strip_suffix("/tags/list") {
+        if let Some(name) = spec.strip_suffix("tags/list") {
             return Some(Route::TagsList { name });
         }
-        if let Some(idx) = spec.rfind("/referrers/") {
+        if let Some(idx) = spec.rfind("referrers/") {
             let name = spec.get(..idx)?;
-            let digest = spec.get(idx + "/referrers/".len()..)?;
+            let digest = spec.get(idx + "referrers/".len()..)?;
             if !name.is_empty() && !digest.is_empty() {
                 return Some(Route::Referrers { name, digest });
             }
         }
-        if let Some(idx) = spec.rfind("/manifests/") {
+        if let Some(idx) = spec.rfind("manifests/") {
             let name = spec.get(..idx)?;
-            let reference = spec.get(idx + "/manifests/".len()..)?;
+            let reference = spec.get(idx + "manifests/".len()..)?;
             if !name.is_empty() && !reference.is_empty() {
                 return Some(Route::Manifest { name, reference });
             }
         }
-        if let Some(idx) = spec.rfind("/blobs/uploads/") {
+        if let Some(idx) = spec.rfind("blobs/uploads/") {
             let name = spec.get(..idx)?;
-            let session = spec.get(idx + "/blobs/uploads/".len()..)?;
+            let session = spec.get(idx + "blobs/uploads/".len()..)?;
             if !name.is_empty() && !session.is_empty() {
                 return Some(Route::Upload { name, session });
             }
@@ -46,9 +46,9 @@ impl<'a> Route<'a> {
         {
             return Some(Route::UploadInit { name });
         }
-        if let Some(idx) = spec.rfind("/blobs/") {
+        if let Some(idx) = spec.rfind("blobs/") {
             let name = spec.get(..idx)?;
-            let digest = spec.get(idx + "/blobs/".len()..)?;
+            let digest = spec.get(idx + "blobs/".len()..)?;
             if !name.is_empty() && !digest.is_empty() {
                 return Some(Route::Blob { name, digest });
             }

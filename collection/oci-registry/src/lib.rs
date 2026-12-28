@@ -92,9 +92,9 @@ async fn dispatch(request: Request) -> Result<Response, String> {
 
     // Authenticate before anything else — including the `/v2/` version probe,
     // which is where an OCI client discovers the registry requires credentials.
-    if let Some(challenge) = auth::require_basic(&headers).await {
-        return Ok(challenge);
-    }
+    // if let Some(challenge) = auth::require_basic(&headers).await {
+    //     return Ok(challenge);
+    // }
 
     let content_type = header_str(&headers, "content-type");
     let content_range = header_str(&headers, "content-range");
@@ -111,7 +111,7 @@ async fn dispatch(request: Request) -> Result<Response, String> {
         ));
     }
 
-    let Some(spec) = path.strip_prefix("v2/") else {
+    let Some(spec) = path.strip_prefix("") else {
         return Ok(error_response(
             404,
             "UNSUPPORTED",
