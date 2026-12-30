@@ -43,6 +43,7 @@ impl RCanAuth {
 }
 
 impl EndpointHooks for RCanAuth {
+    // TODO change to known only.
     async fn before_connect(
         &self,
         _remote_addr: &EndpointAddr,
@@ -52,6 +53,7 @@ impl EndpointHooks for RCanAuth {
         BeforeConnectOutcome::Accept
     }
 
+    // Incoming connetctios
     async fn after_handshake(&self, conn: &Connection) -> AfterHandshakeOutcome {
         let side = conn.side();
         let id = conn.remote_id();
@@ -89,13 +91,13 @@ impl EndpointHooks for RCanAuth {
 
 #[derive(Debug)]
 pub struct AuthProtocol {
-    client: IdClient,
+    id_client: IdClient,
     my_id: PublicKey,
 }
 
 impl AuthProtocol {
-    pub fn new(client: IdClient, my_id: PublicKey) -> Self {
-        Self { client, my_id }
+    pub fn new(id_client: IdClient, my_id: PublicKey) -> Self {
+        Self { id_client, my_id }
     }
 }
 
@@ -116,7 +118,7 @@ impl ProtocolHandler for AuthProtocol {
                 match check_rcan(d.clone(), &connection, self.my_id) {
                     Ok(_) => {
                         info!("the rcan works");
-                        self.client.new_fren(connection.remote_id(), d).await;
+                        self.id_client.new_fren(connection.remote_id(), d).await;
                         send.write_u8(1).await.unwrap();
                     }
                     Err(e) => {
@@ -126,7 +128,7 @@ impl ProtocolHandler for AuthProtocol {
                 }
             }
             Err(e) => {
-                let _ = self.client.remove(connection.remote_id()).await;
+                let _ = self.id_client.remove(connection.remote_id()).await;
                 send.write_u8(0).await.unwrap();
                 info!("{:#?}", e);
             }

@@ -1,5 +1,5 @@
 //! All the auth things
-//!
+//! 
 
 mod caps;
 mod database;
@@ -10,8 +10,15 @@ mod auth;
 use std::path::PathBuf;
 
 use anyhow::Result;
-use id_comms::IdentityApi;
+use iroh::EndpointId;
 use tracing::info;
+
+// Share this with the thing.
+pub use id_comms::IdentityApi;
+pub use id_comms::IdClient;
+pub use auth::AuthProtocol;
+pub use auth::IncomingAuth;
+
 
 // use irpc;
 // use rcan;
