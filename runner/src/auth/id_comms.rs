@@ -5,7 +5,6 @@ use std::time::SystemTime;
 
 use iroh::EndpointId;
 use irpc::{Client, WithChannels, channel::oneshot, rpc_requests};
-// use rcan::Capability;
 use rcan::Rcan;
 
 use anyhow::Result;
@@ -14,11 +13,9 @@ use tokio::sync::mpsc::Sender;
 use tracing::info;
 use tracing::{debug, error};
 
-use super::caps::Cap;
-use super::database::PersistStore;
+use crate::auth::capset::Caps;
 
-// use crate::capset::Caps;
-// use crate::id_db::PersistStore;
+use super::database::PersistStore;
 
 // Stored endpoint data
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -36,7 +33,7 @@ pub struct Fren {
     id: EndpointId,
     status: Status,
     created: i64,
-    rcan: Option<Rcan<Cap>>,
+    rcan: Option<Rcan<Caps>>,
 }
 
 impl Fren {
@@ -66,7 +63,23 @@ impl Fren {
     // }
 }
 
-// Irpc constructs
+
+#[rpc_requests(message = IdentityMessage, no_rpc)]
+#[derive(Serialize, Deserialize, Debug)]
+enum StorageProtocol {
+    #[rpc(tx=oneshot::Sender<Option<Fren>>)]
+    Get(Get),
+    #[rpc(tx=oneshot::Sender<()>)]
+    Remove(Remove),
+    #[rpc(tx=oneshot::Sender<()>)]
+    Set(Set),
+    #[rpc(tx=oneshot::Sender<bool>)]
+    Check(Check),
+    #[rpc(tx=oneshot::Sender<Vec<Fren>>)]
+    List(List),
+}
+
+/// The IPRC constructs 
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Get {
@@ -98,21 +111,9 @@ impl From<(EndpointId, Fren)> for Set {
     }
 }
 
-#[rpc_requests(message = IdentityMessage, no_rpc)]
-#[derive(Serialize, Deserialize, Debug)]
-enum StorageProtocol {
-    #[rpc(tx=oneshot::Sender<Option<Fren>>)]
-    Get(Get),
-    #[rpc(tx=oneshot::Sender<()>)]
-    Remove(Remove),
-    #[rpc(tx=oneshot::Sender<()>)]
-    Set(Set),
-    #[rpc(tx=oneshot::Sender<bool>)]
-    Check(Check),
-    #[rpc(tx=oneshot::Sender<Vec<Fren>>)]
-    List(List),
-}
+// End IRPC constructs 
 
+// The actor loop
 struct Actor {
     recv: tokio::sync::mpsc::Receiver<IdentityMessage>,
     db: PersistStore,
@@ -219,7 +220,7 @@ impl IdClient {
         self.inner.rpc(Get { key }).await
     }
 
-    pub async fn new_fren(&self, key: EndpointId, rcan: Rcan<Cap>) {
+    pub async fn new_fren(&self, key: EndpointId, rcan: Rcan<Caps>) {
         // info!("new fren {:#?} -- {:#?}",key,rcan);
         match self.inner.rpc(Get { key }).await.unwrap() {
             Some(fren) => {

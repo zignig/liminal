@@ -3,16 +3,14 @@
 /// APLN for the rcan authenciation service
 pub const ALPN: &[u8] = b"rcan/auth/0";
 
-use crate::{
+use crate::auth::{
     capset::{self, Caps},
-    id_store::IdClient,
+    id_comms::IdClient,
 };
 
 use iroh::{
     EndpointAddr, PublicKey,
-    endpoint::{
-        AfterHandshakeOutcome, BeforeConnectOutcome, Connection, ConnectionInfo, EndpointHooks,
-    },
+    endpoint::{AfterHandshakeOutcome, BeforeConnectOutcome, Connection, EndpointHooks},
     protocol::{AcceptError, ProtocolHandler},
 };
 
@@ -21,7 +19,6 @@ use rcan::Rcan;
 use std::{str, time::SystemTime};
 use tokio::io::AsyncWriteExt;
 use tracing::{error, info, warn};
-
 
 // Constructor for the incoming auth objects
 pub struct IncomingAuth;
@@ -33,7 +30,6 @@ impl IncomingAuth {
         (rca, ap)
     }
 }
-
 
 #[derive(Debug)]
 pub struct RCanAuth {
@@ -56,7 +52,7 @@ impl EndpointHooks for RCanAuth {
         BeforeConnectOutcome::Accept
     }
 
-    async fn after_handshake(&self, conn: &ConnectionInfo) -> AfterHandshakeOutcome {
+    async fn after_handshake(&self, conn: &Connection) -> AfterHandshakeOutcome {
         let side = conn.side();
         let id = conn.remote_id();
         let alpn = conn.alpn();
@@ -142,7 +138,13 @@ impl ProtocolHandler for AuthProtocol {
     }
 }
 
-fn check_rcan(rcan: Rcan<Caps>, conn: &Connection, my_id: PublicKey) -> Result<(), AnyError> {
+// Basic Rcan check (for testing)
+// TODO fix
+fn check_rcan(
+    rcan: Rcan<Caps>,
+    conn: &Connection,
+    my_id: PublicKey,
+) -> Result<(), AnyError> {
     let time = SystemTime::now();
     if rcan.expires().is_valid_at(time) {
         info!("still valid");

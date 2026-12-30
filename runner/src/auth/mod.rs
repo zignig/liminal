@@ -4,8 +4,8 @@
 mod caps;
 mod database;
 mod id_comms;
-// mod auth;
-
+mod capset;
+mod auth;
 
 use std::path::PathBuf;
 
@@ -22,10 +22,18 @@ pub struct AuthService {
 }
 
 impl AuthService {
+    // Crete a new auth service
+    // This is a databased backed service.
+    // It provides client , hash and general authentication services
     pub async fn new(db_path: Option<PathBuf>) -> Result<Self> {
         info!("Create new auth service");
         Ok(Self {
             indentity: IdentityApi::new(db_path).await?,
         })
+    }
+
+    // Create an IRPC client (all requests are processed linerarly)
+    pub async fn client(&self) -> id_comms::IdClient {
+        self.indentity.client()
     }
 }
