@@ -2,6 +2,7 @@
 mod trace;
 // mod wash_host;
 mod auth;
+mod config;
 
 use anyhow::Result;
 use auth::AuthService;
@@ -21,6 +22,8 @@ struct Args {
     service: bool,
     #[arg(short, long, action = clap::ArgAction::SetTrue, default_value_t = false)]
     run: bool,
+    #[arg(short, long, default_value = "data/config.toml")]
+    pub config: PathBuf,
 }
 
 #[tokio::main]
@@ -32,8 +35,10 @@ async fn main() -> Result<()> {
     let args = Args::parse();
     println!("{:#?}", &args);
 
+    let config = config::Settings::load(args.config)?;
+    println!("{:#?}",&config);
+
     let _auth = AuthService::new(Some(PathBuf::from("data/auth.db"))).await?;
-    
 
     // Create the WASM engine ( needs config to go into it )
 

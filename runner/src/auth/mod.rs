@@ -4,6 +4,8 @@
 mod caps;
 mod database;
 mod id_comms;
+// mod auth;
+
 
 use std::path::PathBuf;
 

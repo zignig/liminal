@@ -22,11 +22,18 @@ use std::{str, time::SystemTime};
 use tokio::io::AsyncWriteExt;
 use tracing::{error, info, warn};
 
-pub fn incoming(id_client: IdClient, id: PublicKey) -> (RCanAuth, AuthProtocol) {
-    let rca = RCanAuth::new(id_client.clone());
-    let ap = AuthProtocol::new(id_client, id);
-    (rca, ap)
+
+// Constructor for the incoming auth objects
+pub struct IncomingAuth;
+
+impl IncomingAuth {
+    pub fn make(id_client: IdClient, id: PublicKey) -> (RCanAuth, AuthProtocol) {
+        let rca = RCanAuth::new(id_client.clone());
+        let ap = AuthProtocol::new(id_client, id);
+        (rca, ap)
+    }
 }
+
 
 #[derive(Debug)]
 pub struct RCanAuth {
