@@ -11,9 +11,10 @@ pub fn start_logging() {
     filter = filter
         .with_target(env!("CARGO_PKG_NAME"), LevelFilter::DEBUG)
         .with_target("wash_runtime", LevelFilter::INFO)
-        .with_target("iroh",LevelFilter::DEBUG);
+        // .with_target("iroh",LevelFilter::DEBUG);
+        ;
 
-    let fmt_layer = tracing_subscriber::fmt::layer().compact();//.without_time();
+    let fmt_layer = tracing_subscriber::fmt::layer().compact(); //.without_time();
 
     tracing_subscriber::registry()
         .with(filter)

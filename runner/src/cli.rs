@@ -18,6 +18,9 @@ pub struct Args {
 
 #[derive(Parser, Clone, Debug)]
 pub enum Command {
+    Attach { 
+        key: PublicKey
+    },
     Insert {
         path: PathBuf,
         #[arg(short, long, action = clap::ArgAction::SetTrue, default_value_t = false)]

@@ -64,6 +64,11 @@ impl Settings {
     //     Ok(())
     // }
 
+    // Chech the upstram target
+    pub fn get_target(self)  -> Option<EndpointId> {
+        self.target.clone()
+    }
+
     pub fn get_database(&self) -> Option<PathBuf> {
         self.clone().database
     }
@@ -75,14 +80,10 @@ impl Settings {
     #[allow(dead_code)]
     pub fn origin(&self) -> Option<VerifyingKey> {
         self.clone().origin
-    }
+      }
 
     pub fn public(&self) -> EndpointId {
         self.clone().secret.public()
-    }
-
-    pub fn get_target(&self) -> Option<PublicKey> {
-        self.target.clone()
     }
 
     pub fn get_rcan(&self) -> Option<String> {

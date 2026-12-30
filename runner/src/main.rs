@@ -19,7 +19,7 @@ use auth::AuthService;
 use clap::Parser;
 use iroh::PublicKey;
 use std::path::PathBuf;
-use tracing::{info, warn};
+use tracing::{error, info, warn};
 
 // Faster Compile times (remove wask host for now)
 // use wash_host::WasmHost;
@@ -50,6 +50,19 @@ async fn main() -> Result<()> {
 
     // Create the system node
     let node = Node::new(config.secret(),id_client).await?;
+
+    // Build a target
+    // Check the config and see if there is enough data to run
+    let _ = match config.get_target() {
+        Some(_) => {
+            info!("connect to target ")
+        },
+        None => {
+        error!("No target set, upstream with attach");
+        // node.register(args.attach).await?;
+        },
+    };
+
 
     // The wash host needs to be able to build other nodes.
 

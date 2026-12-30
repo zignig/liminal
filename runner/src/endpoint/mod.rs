@@ -7,6 +7,7 @@ use crate::auth::IncomingAuth;
 
 // External
 use anyhow::Result;
+use iroh::PublicKey;
 use iroh::{Endpoint, SecretKey, endpoint::presets, protocol::Router};
 use tracing::info;
 
@@ -43,4 +44,9 @@ impl Node {
     pub async fn close(&self) {
         self.endpoint.close().await;
     }
+
+    pub async fn register(&self,endpoint: PublicKey) -> Result<()> { 
+        Ok(())
+    }
+
 }
